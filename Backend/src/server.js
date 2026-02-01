@@ -21,6 +21,7 @@ const vlogRoutes = require('./routes/vlogRoutes');
 const chatRoutes = require("./routes/chatRoutes");
 const resumeAIRoutes = require("./routes/resumeAIRoutes");
 const quizRoutes  = require("./routes/quizeRoutes");
+const uploadRoutes = require("./routes/uploadRoutes");
 
 // Import Prisma client (new)
 const prisma = require('../prisma/client'); // Centralized Prisma
@@ -78,6 +79,7 @@ app.use('/api/vlogs', vlogRoutes);
 app.use("/api/chat", chatRoutes);
 app.use("/api/", resumeAIRoutes);
 app.use('/api/quiz', quizRoutes);
+app.use('/api/upload', uploadRoutes);
 
 // Base route
 app.get('/', (req, res) => {

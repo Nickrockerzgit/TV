@@ -24,7 +24,7 @@ const registerEvent = async (req, res) => {
         // Get event name from category if possible
         let eventName = category;
         try {
-            const event = await prisma.event.findFirst({
+            const event = await prisma.events.findFirst({
                 where: { categories: { contains: category } },
                 select: { title: true }
             });
@@ -34,7 +34,7 @@ const registerEvent = async (req, res) => {
         }
 
         // Insert into database
-        const newRegistration = await prisma.eventData.create({
+        const newRegistration = await prisma.eventdata.create({
             data: {
                 team_name: teamName,
                 team_leader_name: leaderName,
@@ -70,7 +70,7 @@ const registerEvent = async (req, res) => {
 // Get all event registrations controller
 const getRegistrations = async (req, res) => {
     try {
-        const registrations = await prisma.eventData.findMany();
+        const registrations = await prisma.eventdata.findMany();
         res.status(200).json(registrations);
     } catch (error) {
         console.error('Database error:', error);

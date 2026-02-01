@@ -5,6 +5,8 @@ import * as THREE from 'three';
 import NET from 'vanta/dist/vanta.net.min';
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
+import FileUpload from '../shared/FileUpload';
+import toast from 'react-hot-toast';
 
 interface Rule {
   text: string;
@@ -151,25 +153,8 @@ const fetchEvents = async () => {
     setEvents(updatedEvents);
   };
 
-  const handleImageUpload = async (index: number, file: File) => {
-    try {
-      const formData = new FormData();
-      formData.append('image', file);
-      
-      // Changed from /upload to /upload-event-image to match the server endpoint
-      const response = await axios.post('http://localhost:5001/api/events/upload-event-image', formData, {
-        headers: {
-          'Content-Type': 'multipart/form-data'
-        }
-      });
-      
-      if (response.data.imagePath) {
-        handleEventChange(index, 'image', response.data.imagePath);
-      }
-    } catch (error) {
-      console.error('Error uploading image:', error);
-      alert('Error uploading image. Please try again.');
-    }
+  const handleImageUpload = (index: number, url: string) => {
+    handleEventChange(index, 'image', url);
   };
 
   const handleSave = async () => {
@@ -236,34 +221,22 @@ const fetchEvents = async () => {
               <h3 className="text-xl font-semibold mb-4 border-b border-white/20 pb-2">Basic Information</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
                 <div>
-                  <label className="block text-sm font-medium mb-2">Image URL or Upload</label>
-                  <input
-                    type="text"
-                    value={event.image}
-                    onChange={(e) => handleEventChange(index, 'image', e.target.value)}
-                    className="w-full bg-white/20 border border-gray-600 rounded-lg px-4 py-2 text-white"
-                    placeholder="Paste image URL or upload"
-                  />
-                  <input
-                    type="file"
-                    accept="image/*"
-                    onChange={(e) => {
-                      const file = e.target.files?.[0];
-                      if (file) {
-                        handleImageUpload(index, file);
-                      }
+                  <label className="block text-sm font-medium mb-2">Event Image</label>
+                  <FileUpload
+                    folder="events/images"
+                    category="image"
+                    acceptedFileTypes={['image/jpeg', 'image/png', 'image/webp']}
+                    maxFileSize={5 * 1024 * 1024}
+                    currentUrl={event.image}
+                    showPreview={true}
+                    onUploadSuccess={(url) => {
+                      handleImageUpload(index, url);
+                      toast.success('Image uploaded successfully!');
                     }}
-                    className="mt-2 w-full text-white"
+                    onUploadError={(error) => {
+                      toast.error(`Upload failed: ${error}`);
+                    }}
                   />
-                  {event.image && (
-                    <div className="mt-4">
-                      <img
-                        src={event.image.startsWith('http') ? event.image : `http://localhost:5001${event.image}`}
-                        alt={event.title}
-                        className="w-full h-48 object-cover rounded-lg"
-                      />
-                    </div>
-                  )}
                 </div>
                 <div className="space-y-4">
                   <div>
