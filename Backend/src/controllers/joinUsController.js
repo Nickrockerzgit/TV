@@ -22,7 +22,7 @@ const joinUs = async (req, res) => {
         } = req.body;
 
         // Check if the record already exists
-        const existing = await prisma.joinUs.findFirst({
+        const existing = await prisma.join_us.findFirst({
             where: {
                 OR: [{ email }, { phone }]
             }
@@ -32,7 +32,7 @@ const joinUs = async (req, res) => {
             return res.status(400).json({ error: "User with this email or phone already exists." });
         }
         
-        await prisma.joinUs.create({
+        await prisma.join_us.create({
             data: {
                 full_name: fullName,
                 email,
@@ -67,7 +67,7 @@ const joinUs = async (req, res) => {
 // Get join us data controller
 const getJoinUsData = async (req, res) => {
     try {
-        const data = await prisma.joinUs.findMany();
+        const data = await prisma.join_us.findMany();
         res.status(200).json(data);
     } catch (error) {
         console.error("Error fetching data:", error);

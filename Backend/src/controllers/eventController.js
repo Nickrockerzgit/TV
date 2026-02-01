@@ -30,7 +30,7 @@ const updateEvents = async (req, res) => {
                 prisma.events.create({
                     data: {
                         title: event.title,
-                        date: event.date,
+                        date: new Date(event.date),
                         location: event.location,
                         participants: event.participants,
                         prize_pool: event.prize_pool,
